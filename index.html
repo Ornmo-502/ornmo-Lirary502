@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> مكتبة أورنمو القانونية  </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .news-bar {
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            background-color: #FFC107;
+            padding: 10px 0;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 30s linear infinite;
+            color: black;
+            font-size: 14px;
+            margin-right: 120px;
+        }
+
+        @keyframes marquee {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        .news-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #FFA500;
+            background-color: #000;
+            padding: 5px 10px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            position: absolute;
+            right: 10px;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 14px;
+            font-weight: bold;
+            color: #FFA500;
+            background-color: #000000;
+            text-align: center;
+            padding: 10px;
+            border-radius: 90px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        h1:hover {
+            transform: scale(1.05);
+            background-color: #333;
+            color: #FFD700;
+        }
+
+        .subtitle {
+            font-size: 25px;
+            color: #ffffff;
+            text-align: center;
+            margin: 20px 0;
+            animation: slideIn 1s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .search-container button {
+            padding: 10px 20px;
+            background-color: #f39c12;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-container button:hover {
+            background-color: #e67e22;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .icon-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .icon-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 1.3s ease;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: popIn 1.5s forwards;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .icon-box img {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+
+        .icon-title {
+            color: #34495e;
+            font-size: 14px;
+            line-height: 1.4;
+            transition: color 0.3s;
+        }
+
+        .icon-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background-color: #FFC107;
+        }
+
+        .icon-box:hover .icon-title {
+            color: white;
+        }
+
+        .icon-box:hover img {
+            transform: scale(1.1);
+        }
+
+        .icon-box.selected {
+            background-color: #f39c12;
+            transform: scale(0.95);
+        }
+
+        .icon-box.selected .icon-title {
+            color: white;
+        }
+
+        .icon-box.selected img {
+            transform: scale(0.9);
+        }
+
+        /* نافذة منبثقة جديدة */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-align: center;
+            width: 350px;
+            animation: fadeInPopup 0.3s ease;
+        }
+
+        @keyframes fadeInPopup {
+            from { opacity: 0; transform: translate(-50%, -60%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .popup-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ff0000;
+            transition: color 1.3s;
+        }
+
+        .close-btn:hover {
+            color: #cc0000;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .popup button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+        .popup button.watch {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .popup button.download {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .popup button:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            animation: fadeInOverlay 1.3s ease;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="news-bar">
+            <div class="news-title">» آخر الأخبار «</div>
+            <div class="marquee">
+                زملائي الكرام، نهنئكم بنجاحكم ونتمنى لكم دوام التوفيق والنجاح! 🌹
+                اعلان النتائج المرحلة الثانية يوم 1/2/2024
+                ‏قال الامام علي (ع) عامل الناس بما تراها عينك ولا تعامل بما تسمعة اذانك
+            </div>
+        </div>
+
+        <h1>المكتبة الاكترونية</h1>
+        <div class="subtitle">... العدل أساس الملك ...</div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="بحث عن المواد..." onkeyup="filterIcons()">
+            <button onclick="filterIcons()">بحث</button>
+        </div>
+
+        <div class="grid-container" id="iconGrid">
+            <!-- الأيقونات المطلوبة -->
+
+</a>
+            <a href="#" class="icon-link" data-title="مجموعة بحوث متنوعة للحصول على البكالوريوس" data-watch="https://drive.google.com/drive/folders/1ssE7C0uZ8hAjk2pdUNOA7nnXm3c6xC19" data-download="https://drive.google.com/drive/folders/1ssE7C0uZ8hAjk2pdUNOA7nnXm3c6xC19">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="مجموعة بحوث متنوعة للحصول على البكالوريوس">
+                    <div class="icon-title">مجموعة بحوث متنوعة للحصول على البكالوريوس</div>
+                </div>
+
+
+            <a href="#" class="icon-link" data-title="الماجستير في القانون العام" data-watch="https://t.me/Ornmo_law_502" data-download="https://example.com/download/1">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الماجستير في القانون العام">
+                    <div class="icon-title">الماجستير في القانون العام</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الماجستير في القانون الخاص" data-watch="https://www.mediafire.com/folder/6r1wy8uersrec/كتب+المرحلة+الثانية" data-download="https://example.com/download/2">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الماجستير في القانون الخاص">
+                    <div class="icon-title">الماجستير في القانون الخاص</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الماجستير في القانون الجنائي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/3">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الماجستير في القانون الجنائي">
+                    <div class="icon-title">الماجستير في القانون الجنائي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الماجستير في القانون الدولي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/4">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الماجستير في القانون الدولي">
+                    <div class="icon-title">الماجستير في القانون الدولي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدكتوراه في القانون العام" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/5">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدكتوراه في القانون العام">
+                    <div class="icon-title">الدكتوراه في القانون العام</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدكتوراه في القانون الخاص" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/6">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدكتوراه في القانون الخاص">
+                    <div class="icon-title">الدكتوراه في القانون الخاص</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدكتوراه في القانون الجنائي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/7">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدكتوراه في القانون الجنائي">
+                    <div class="icon-title">الدكتوراه في القانون الجنائي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدكتوراه في القانون الدولي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/8">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدكتوراه في القانون الدولي">
+                    <div class="icon-title">الدكتوراه في القانون الدولي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في الفقه والقانون" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/9">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في الفقه والقانون">
+                    <div class="icon-title">الدراسات العليا في الفقه والقانون</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في التشريعات المالية" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/10">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في التشريعات المالية">
+                    <div class="icon-title">الدراسات العليا في التشريعات المالية</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون الإداري" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/11">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون الإداري">
+                    <div class="icon-title">الدراسات العليا في القانون الإداري</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون الدستوري" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/12">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون الدستوري">
+                    <div class="icon-title">الدراسات العليا في القانون الدستوري</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في قانون العمل" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/13">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في قانون العمل">
+                    <div class="icon-title">الدراسات العليا في قانون العمل</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون التجاري" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/14">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون التجاري">
+                    <div class="icon-title">الدراسات العليا في القانون التجاري</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون المدني" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/15">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون المدني">
+                    <div class="icon-title">الدراسات العليا في القانون المدني</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في قانون الأحوال الشخصية" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/16">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في قانون الأحوال الشخصية">
+                    <div class="icon-title">الدراسات العليا في قانون الأحوال الشخصية</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون البحري" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/17">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون البحري">
+                    <div class="icon-title">الدراسات العليا في القانون البحري</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون الجوي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/18">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون الجوي">
+                    <div class="icon-title">الدراسات العليا في القانون الجوي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون الضريبي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/19">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون الضريبي">
+                    <div class="icon-title">الدراسات العليا في القانون الضريبي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون البيئي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/20">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون البيئي">
+                    <div class="icon-title">الدراسات العليا في القانون البيئي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون المصرفي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/21">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون المصرفي">
+                    <div class="icon-title">الدراسات العليا في القانون المصرفي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في قانون الملكية الفكرية" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/22">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في قانون الملكية الفكرية">
+                    <div class="icon-title">الدراسات العليا في قانون الملكية الفكرية</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون الإنساني" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/23">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون الإنساني">
+                    <div class="icon-title">الدراسات العليا في القانون الإنساني</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون الدبلوماسي" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/24">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون الدبلوماسي">
+                    <div class="icon-title">الدراسات العليا في القانون الدبلوماسي</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في القانون العقاري" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/25">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في القانون العقاري">
+                    <div class="icon-title">الدراسات العليا في القانون العقاري</div>
+                </div>
+            </a>
+            <a href="#" class="icon-link" data-title="الدراسات العليا في قانون المنافسة" data-watch="https://t.me/Ornmo_502/306?single" data-download="https://example.com/download/26">
+                <div class="icon-box">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="الدراسات العليا في قانون المنافسة">
+                    <div class="icon-title">الدراسات العليا في قانون المنافسة</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- النافذة المنبثقة -->
+    <div class="overlay" id="overlay"></div>
+    <div class="popup" id="popup">
+        <div class="popup-header">
+            <div class="popup-title" id="popupTitle">عنوان العنصر</div>
+            <button class="close-btn" id="closeBtn">×</button>
+        </div>
+        <div class="popup-buttons">
+            <button class="watch" id="watchBtn">تحميل الملف</button>
+            <button class="download" id="downloadBtn">فتح الملف</button>
+        </div>
+    </div>
+
+    <script>
+        function filterIcons() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const links = document.querySelectorAll('.icon-link');
+            
+            links.forEach(link => {
+                const title = link.querySelector('.icon-title').textContent;
+                if (title.toLowerCase().includes(filter)) {
+                    link.style.display = '';
+                } else {
+                    link.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const iconLinks = document.querySelectorAll('.icon-link');
+            const overlay = document.getElementById('overlay');
+            const popup = document.getElementById('popup');
+            const popupTitle = document.getElementById('popupTitle');
+            const watchBtn = document.getElementById('watchBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const closeBtn = document.getElementById('closeBtn');
+
+            iconLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+
+                    // تعيين عنوان النافذة المنبثقة
+                    popupTitle.textContent = link.getAttribute('data-title');
+
+                    // تأخير ظهور النافذة المنبثقة لمدة 1 ثانية
+                    setTimeout(() => {
+                        overlay.style.display = 'block';
+                        popup.style.display = 'block';
+                    }, 1000); // 1000 مللي ثانية = 1 ثانية
+
+                    // تعيين الروابط للأزرار
+                    watchBtn.onclick = () => {
+                        setTimeout(() => {
+                            window.location.href = link.getAttribute('data-watch');
+                        }, 1000); // مهلة 1 ثانية
+                    };
+
+                    downloadBtn.onclick = () => {
+                        setTimeout(() => {
+                            window.location.href = link.getAttribute('data-download');
+                        }, 1000); // مهلة 1 ثانية
+                    };
+                });
+            });
+
+            // إغلاق النافذة عند النقر على زر الإغلاق
+            closeBtn.addEventListener('click', function() {
+                overlay.style.display = 'none';
+                popup.style.display = 'none';
+            });
+
+            // إغلاق النافذة عند النقر خارجها
+            overlay.addEventListener('click', function() {
+                overlay.style.display = 'none';
+                popup.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
